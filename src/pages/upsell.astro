@@ -1,0 +1,119 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { formatPrice, offers } from '../data/funnel';
+
+const review = offers.review;
+const steps = [
+  'Send your page link after checkout',
+  'Get a recorded 20-minute teardown within 3 days',
+  'Receive a prioritised fix list you can do in an afternoon',
+];
+---
+
+<Layout title="One last thing" step="upsell">
+  <section class="section_upsell">
+    <div class="padding-global">
+      <div class="container-small">
+        <div class="padding-section-medium upsell_component">
+          <p class="upsell_status text-size-small" data-reveal>
+            <span aria-hidden="true">✓</span> Order confirmed. Your templates are ready.
+          </p>
+
+          <p class="text-style-tagline" data-reveal>Wait, <span data-first-name>friend</span>, one last thing</p>
+          <h1 class="heading-style-h2" data-reveal style="--reveal-delay: 0.06s">
+            Want a second pair of eyes on <span class="text-style-highlight">your</span> page?
+          </h1>
+          <p class="text-size-large text-color-muted" data-reveal style="--reveal-delay: 0.12s">
+            Templates get you 80% there. A {review.name} finds the last 20% that's quietly costing you sign-ups.
+          </p>
+
+          <div class="card upsell_card" data-reveal style="--reveal-delay: 0.16s">
+            <ol class="upsell_steps">
+              {steps.map((s, i) => (
+                <li>
+                  <span class="upsell_num">{i + 1}</span>
+                  {s}
+                </li>
+              ))}
+            </ol>
+            <p class="upsell_price">
+              <span class="heading-style-h2">{formatPrice(review.price)}</span>
+              <span class="text-style-strike">{formatPrice(review.was)}</span>
+            </p>
+            <button class="button is-full is-large is-success" type="button" data-accept>
+              Yes, review my page
+              <span class="button-sub">One click · added to the same order</span>
+            </button>
+            <a href="/welcome" class="button-link">No thanks, I'll review it myself</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { buy, firstName } from '../scripts/state';
+
+  document.querySelectorAll('[data-first-name]').forEach((n) => (n.textContent = firstName()));
+  document.querySelector('[data-accept]')?.addEventListener('click', () => {
+    buy('review');
+    location.href = '/welcome';
+  });
+</script>
+
+<style>
+  .upsell_component {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    text-align: center;
+  }
+  .upsell_status {
+    display: inline-flex;
+    gap: 0.5rem;
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    background-color: #e3f5ea;
+    color: #146b3e;
+    font-weight: 600;
+  }
+  .upsell_card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+    margin-top: 1rem;
+  }
+  .upsell_steps {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    width: 100%;
+    text-align: left;
+  }
+  .upsell_steps li {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-weight: 500;
+  }
+  .upsell_num {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background-color: var(--color-soft);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .upsell_price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+</style>

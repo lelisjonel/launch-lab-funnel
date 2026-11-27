@@ -1,0 +1,357 @@
+---
+import '../styles/global.css';
+import { brand, steps, type StepId } from '../data/funnel';
+
+interface Props {
+  title: string;
+  description?: string;
+  step: StepId;
+}
+
+const { title, description = 'A free 5-day email sprint to build a landing page that converts.', step } = Astro.props;
+const current = steps.findIndex((s) => s.id === step);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title} · {brand.name}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={`${title} · ${brand.name}`} />
+    <meta property="og:description" content={description} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400..700&display=swap"
+    />
+    <script is:inline>
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('js-reveal');
+      }
+    </script>
+  </head>
+  <body data-step={step}>
+    <div class="page-wrapper">
+      <header class="header_component">
+        <div class="padding-global">
+          <div class="container-large header_wrapper">
+            <a href="/" class="header_logo" aria-label={`${brand.name}, start of the funnel`}>
+              <span class="header_logo-mark" aria-hidden="true"></span>{brand.name}
+            </a>
+            <ol class="steps" aria-label="Your progress">
+              {steps.map((s, i) => (
+                <li
+                  class:list={['steps_item', { 'is-done': i < current, 'is-current': i === current }]}
+                  aria-current={i === current ? 'step' : undefined}
+                >
+                  <span class="steps_dot" aria-hidden="true">{i < current ? '✓' : i + 1}</span>
+                  <span class="steps_label">{s.label}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+      </header>
+
+      <main class="main-wrapper">
+        <slot />
+      </main>
+
+      <footer class="footer_component">
+        <div class="padding-global">
+          <div class="container-large footer_wrapper text-size-small text-color-muted">
+            <p>
+              A funnel concept by <a href={brand.author.url} target="_blank" rel="noopener">{brand.author.name}</a>.
+              {brand.name} is fictional: no emails are sent and no payment is taken.
+            </p>
+            <p>Astro · TypeScript · Client-First CSS</p>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Portfolio helper: shows the funnel structure and lets viewers jump between steps -->
+    <details class="map">
+      <summary class="map_toggle">
+        <span class="map_toggle-icon" aria-hidden="true">⇣</span> Funnel map
+      </summary>
+      <div class="map_panel">
+        <p class="heading-style-h4">How this funnel works</p>
+        <ol class="map_list">
+          {steps.map((s, i) => (
+            <li class:list={['map_step', { 'is-current': i === current }]} data-map-step={s.id}>
+              <a href={s.path} class="map_link">
+                <span class="map_num">{i + 1}</span>
+                <span>
+                  <span class="map_label">{s.label}</span>
+                  <span class="map_role text-size-tiny text-color-muted">{s.role}</span>
+                </span>
+                <span class="map_check" aria-hidden="true">✓</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+        <button type="button" class="button-link text-size-small" data-reset>Restart demo</button>
+      </div>
+    </details>
+
+    <script>
+      import { getState, reach, reset } from '../scripts/state';
+      import type { StepId } from '../data/funnel';
+
+      reach(document.body.dataset.step as StepId);
+      const { reached } = getState();
+      document.querySelectorAll<HTMLElement>('[data-map-step]').forEach((li) => {
+        li.classList.toggle('is-reached', reached.includes(li.dataset.mapStep as StepId));
+      });
+      document.querySelector('[data-reset]')?.addEventListener('click', () => {
+        reset();
+        location.href = '/';
+      });
+
+      if (document.documentElement.classList.contains('js-reveal')) {
+        const io = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((e) => {
+              if (!e.isIntersecting) return;
+              e.target.classList.add('is-visible');
+              io.unobserve(e.target);
+            }),
+          { rootMargin: '0px 0px -8% 0px' }
+        );
+        document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>
+
+<style>
+  .header_component {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: rgb(247 245 240 / 0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--color-line);
+  }
+  .header_wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    height: 4.25rem;
+  }
+  .header_logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    text-decoration: none;
+  }
+  .header_logo-mark {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 0.45rem;
+    background:
+      linear-gradient(135deg, transparent 50%, rgb(255 255 255 / 0.35) 50%),
+      var(--color-blue);
+  }
+
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .steps_item {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+  .steps_item:not(:last-child)::after {
+    content: '';
+    width: 1.5rem;
+    height: 2px;
+    margin: 0 0.35rem;
+    border-radius: 1px;
+    background-color: var(--color-line);
+  }
+  .steps_item.is-done:not(:last-child)::after {
+    background-color: var(--color-blue);
+  }
+  .steps_dot {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: var(--color-soft);
+    font-size: 0.75rem;
+  }
+  .steps_item.is-done .steps_dot {
+    background-color: var(--color-blue);
+    color: #fff;
+  }
+  .steps_item.is-current {
+    color: var(--color-ink);
+  }
+  .steps_item.is-current .steps_dot {
+    background-color: var(--color-ink);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgb(20 21 26 / 0.1);
+  }
+
+  .footer_component {
+    border-top: 1px solid var(--color-line);
+  }
+  .footer_wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.75rem 2rem;
+    padding: 2rem 0 5.5rem;
+  }
+
+  /* Funnel map */
+  .map {
+    position: fixed;
+    left: 1rem;
+    bottom: 1rem;
+    z-index: 40;
+  }
+  .map_toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1rem;
+    border-radius: 999px;
+    background-color: var(--color-ink);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    box-shadow: var(--shadow);
+  }
+  .map_toggle::-webkit-details-marker {
+    display: none;
+  }
+  .map_toggle-icon {
+    transition: transform 0.3s var(--ease-out);
+  }
+  .map[open] .map_toggle-icon {
+    transform: rotate(180deg);
+  }
+  .map_panel {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 0.75rem);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: min(20rem, calc(100vw - 2rem));
+    padding: 1.25rem;
+    border-radius: var(--radius);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow);
+    animation: map-in 0.3s var(--ease-out);
+  }
+  @keyframes map-in {
+    from { opacity: 0; transform: translateY(0.5rem); }
+  }
+  .map_list {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .map_step {
+    position: relative;
+  }
+  .map_step:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: 1.1rem;
+    top: 2.6rem;
+    bottom: -0.4rem;
+    width: 2px;
+    background-color: var(--color-line);
+  }
+  .map_link {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.35rem;
+    border-radius: var(--radius-small);
+    text-decoration: none;
+  }
+  .map_link:hover {
+    background-color: var(--color-bg);
+  }
+  .map_num {
+    display: grid;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-left: 0.25rem;
+    border-radius: 50%;
+    background-color: var(--color-soft);
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+  .map_step.is-current .map_num {
+    background-color: var(--color-blue);
+    color: #fff;
+  }
+  .map_label {
+    display: block;
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .map_role {
+    display: block;
+  }
+  .map_check {
+    color: var(--color-success);
+    font-weight: 700;
+    opacity: 0;
+  }
+  .map_step.is-reached .map_check {
+    opacity: 1;
+  }
+
+  @media (max-width: 767px) {
+    .steps_label {
+      display: none;
+    }
+    .steps_item.is-current .steps_label {
+      display: inline;
+    }
+    .steps_item:not(:last-child)::after {
+      width: 0.75rem;
+      margin: 0 0.15rem;
+    }
+  }
+  @media (max-width: 479px) {
+    .header_wrapper {
+      gap: 1rem;
+    }
+    .header_logo {
+      font-size: 1.0625rem;
+    }
+    .steps_item.is-current .steps_label {
+      display: none;
+    }
+  }
+</style>

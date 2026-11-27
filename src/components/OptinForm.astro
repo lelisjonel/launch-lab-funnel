@@ -1,0 +1,72 @@
+---
+interface Props {
+  id: string;
+  button?: string;
+}
+
+const { id, button = 'Send me Day 1 →' } = Astro.props;
+---
+
+<form class="optin" data-optin novalidate>
+  <div class="optin_fields">
+    <div class="form_field">
+      <label class="form_label" for={`${id}-name`}>First name</label>
+      <input class="form_input" id={`${id}-name`} name="name" autocomplete="given-name" required />
+    </div>
+    <div class="form_field">
+      <label class="form_label" for={`${id}-email`}>Email</label>
+      <input class="form_input" id={`${id}-email`} name="email" type="email" autocomplete="email" required />
+    </div>
+  </div>
+  <p class="form_error" data-error role="alert" hidden></p>
+  <button class="button is-full is-large" type="submit">
+    {button}
+    <span class="button-sub">Free · 5 short emails · unsubscribe anytime</span>
+  </button>
+  <p class="optin_note text-size-tiny text-color-muted">Demo form: nothing is sent and your details stay in this browser.</p>
+</form>
+
+<script>
+  import { setLead } from '../scripts/state';
+
+  document.querySelectorAll<HTMLFormElement>('[data-optin]').forEach((form) =>
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inputs = Array.from(form.querySelectorAll<HTMLInputElement>('input'));
+      const invalid = inputs.filter((i) => !i.value.trim() || !i.checkValidity());
+      inputs.forEach((i) => i.classList.toggle('is-invalid', invalid.includes(i)));
+      const error = form.querySelector<HTMLElement>('[data-error]')!;
+      if (invalid.length) {
+        error.textContent = invalid[0].type === 'email' && invalid[0].value ? 'That email looks off. Mind checking it?' : 'Add your name and email to get Day 1.';
+        error.hidden = false;
+        invalid[0].focus();
+        return;
+      }
+      const data = new FormData(form);
+      setLead(String(data.get('name')).trim(), String(data.get('email')).trim());
+      form.querySelector('button')!.setAttribute('disabled', '');
+      location.href = '/offer';
+    })
+  );
+</script>
+
+<style>
+  .optin {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .optin_fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.75rem;
+  }
+  .optin_note {
+    text-align: center;
+  }
+  @media (max-width: 479px) {
+    .optin_fields {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

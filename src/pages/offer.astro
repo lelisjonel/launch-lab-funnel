@@ -1,0 +1,287 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { formatPrice, offers, OFFER_MINUTES } from '../data/funnel';
+
+const kit = offers.kit;
+const inside = [
+  { title: '12 page templates', text: 'Course, SaaS, service, event, waitlist and more. Each one built around a single goal.' },
+  { title: 'Astro + Webflow files', text: 'Clean Client-First classes in Webflow, plain components in Astro. Copy, paste, ship.' },
+  { title: 'Copy prompts per section', text: 'Fill-in-the-blank prompts so you never stare at an empty hero again.' },
+  { title: 'Launch checklist', text: 'The 30 things to check before you share the link.' },
+];
+const off = Math.round((1 - kit.price / kit.was) * 100);
+---
+
+<Layout title="You're in" step="offer">
+  <section class="section_confirm">
+    <div class="padding-global">
+      <div class="container-medium">
+        <div class="padding-section-small confirm_component" data-reveal>
+          <span class="confirm_icon" aria-hidden="true">✓</span>
+          <div>
+            <h1 class="heading-style-h3">You're in, <span data-first-name>friend</span>! Day 1 is on its way.</h1>
+            <p class="text-size-small text-color-muted">Check your inbox in a minute (in this demo, nothing is actually sent).</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section_offer">
+    <div class="padding-global">
+      <div class="container-medium">
+        <div class="padding-section-medium">
+          <div class="offer_head text-align-center" data-reveal>
+            <p class="text-style-tagline">One-time offer · only on this page</p>
+            <div class="spacer-small"></div>
+            <h2 class="heading-style-h1">Skip the blank page. <span class="text-style-highlight">Start from a template.</span></h2>
+            <div class="spacer-small"></div>
+            <p class="text-size-large text-color-muted">
+              The sprint teaches the why. The {kit.name} gives you the pages, already built.
+            </p>
+          </div>
+
+          <div class="spacer-large"></div>
+
+          <div class="card offer_card" data-reveal>
+            <div class="offer_timer" data-timer>
+              <span>This price is reserved for you for</span>
+              <span class="offer_clock" data-clock aria-live="off">{OFFER_MINUTES}:00</span>
+            </div>
+
+            <div class="offer_grid">
+              <ul class="offer_inside">
+                {inside.map((i) => (
+                  <li>
+                    <span class="offer_tick" aria-hidden="true">✓</span>
+                    <span>
+                      <span class="heading-style-h4">{i.title}</span>
+                      <span class="text-size-small text-color-muted offer_text">{i.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+
+              <div class="offer_buy">
+                <p class="text-size-small text-color-muted">{kit.name}</p>
+                <p class="offer_price">
+                  <span class="heading-style-h1">{formatPrice(kit.price)}</span>
+                  <span class="text-style-strike">{formatPrice(kit.was)}</span>
+                </p>
+                <p class="offer_save text-size-small">You save {off}% today</p>
+
+                <div data-offer-open>
+                  <a href="/checkout" class="button is-full is-large">
+                    Yes, add the template kit
+                    <span class="button-sub">Instant access · 30-day refund</span>
+                  </a>
+                </div>
+                <div class="offer_expired" data-offer-expired hidden>
+                  <p class="heading-style-h4">This one-time price has ended.</p>
+                  <p class="text-size-small text-color-muted">No worries, your free sprint is still on its way.</p>
+                </div>
+
+                <a href="/welcome" class="button-link offer_skip">No thanks, I'll just take the free sprint</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="spacer-medium"></div>
+          <div class="guarantee" data-reveal>
+            <span class="guarantee_badge" aria-hidden="true">30<small>day</small></span>
+            <p class="text-size-small">
+              <strong>No-questions refund.</strong> If the templates don't save you a weekend, reply to any email within 30 days
+              and you get every peso back.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<script>
+  import { firstName, offerDeadline } from '../scripts/state';
+
+  document.querySelectorAll('[data-first-name]').forEach((n) => (n.textContent = firstName()));
+
+  // Real per-visitor deadline: starts on first view, survives reloads, and actually closes the offer
+  const deadline = offerDeadline();
+  const clock = document.querySelector<HTMLElement>('[data-clock]')!;
+  const open = document.querySelector<HTMLElement>('[data-offer-open]')!;
+  const expired = document.querySelector<HTMLElement>('[data-offer-expired]')!;
+  const timer = document.querySelector<HTMLElement>('[data-timer]')!;
+
+  function tick() {
+    const left = Math.max(0, deadline - Date.now());
+    const m = Math.floor(left / 60000);
+    const s = Math.floor((left % 60000) / 1000);
+    clock.textContent = `${m}:${String(s).padStart(2, '0')}`;
+    timer.classList.toggle('is-urgent', left < 2 * 60000);
+    if (left === 0) {
+      open.hidden = true;
+      expired.hidden = false;
+      timer.hidden = true;
+      return;
+    }
+    setTimeout(tick, 250);
+  }
+  tick();
+</script>
+
+<style>
+  .confirm_component {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius);
+    background-color: #e3f5ea;
+  }
+  .confirm_icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background-color: var(--color-success);
+    color: #fff;
+    font-weight: 700;
+  }
+
+  .offer_card {
+    padding: 0;
+    overflow: hidden;
+  }
+  .offer_timer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    padding: 0.85rem 1rem;
+    background-color: var(--color-ink);
+    color: #fff;
+    font-size: 0.9375rem;
+    transition: background-color 0.3s;
+  }
+  .offer_timer.is-urgent {
+    background-color: var(--color-urgent);
+  }
+  .offer_timer[hidden] {
+    display: none;
+  }
+  .offer_clock {
+    min-width: 3.5rem;
+    padding: 0.15rem 0.6rem;
+    border-radius: 0.4rem;
+    background-color: rgb(255 255 255 / 0.15);
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+  }
+  .offer_grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 2.5rem;
+    padding: 2.5rem;
+  }
+  .offer_inside {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .offer_inside li {
+    display: flex;
+    gap: 0.85rem;
+  }
+  .offer_tick {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: 0.1rem;
+    border-radius: 50%;
+    background-color: rgb(47 91 255 / 0.12);
+    color: var(--color-blue);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .offer_text {
+    display: block;
+  }
+  .offer_buy {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1.75rem;
+    border-radius: var(--radius);
+    background-color: var(--color-bg);
+  }
+  .offer_price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+  }
+  .offer_save {
+    align-self: flex-start;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background-color: var(--color-highlight);
+    font-weight: 700;
+  }
+  .offer_expired {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .offer_expired[hidden],
+  [data-offer-open][hidden] {
+    display: none;
+  }
+  .offer_skip {
+    align-self: center;
+    text-align: center;
+  }
+
+  .guarantee {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    max-width: 36rem;
+    margin: 0 auto;
+  }
+  .guarantee_badge {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 4rem;
+    height: 4rem;
+    border: 2px dashed var(--color-blue);
+    border-radius: 50%;
+    color: var(--color-blue);
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 800;
+    line-height: 0.9;
+  }
+  .guarantee_badge small {
+    display: block;
+    font-size: 0.625rem;
+    text-transform: uppercase;
+  }
+
+  @media (max-width: 767px) {
+    .offer_grid {
+      grid-template-columns: 1fr;
+      padding: 1.5rem;
+    }
+    .offer_buy {
+      padding: 1.25rem;
+    }
+  }
+</style>
